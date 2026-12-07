@@ -189,7 +189,12 @@ pub fn build(a: &[String]) -> Res<()> {
         Found::Ok(s) => Some(s),
         Found::Refused(why) => return Err(Error::Msg(format!("game: {why}"))),
         Found::Unknown(_) if with_update => return Err(Error::Msg("--include-update needs a v1.0.0 game with a separate v1.1.1 update, or a package holding both".into())),
-        Found::Unknown(_) => None,
+        Found::Unknown(why) => {
+            if !why.is_empty() {
+                println!("game not recognised as a whole game, read as a romfs folder: {why}");
+            }
+            None
+        }
     };
     if with_update && !source.as_ref().is_some_and(|s| s.has_update()) {
         return Err(Error::Msg("--include-update needs a separate v1.1.1 update (--update, or a package holding it)".into()));
